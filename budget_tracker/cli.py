@@ -30,24 +30,32 @@ def _add_entry(tracker):
         print("Add a category first.")
         return
 
-    # Display all available categories with their ID
+    # Display all available categories by name
     for cat in categories:
-        print(f"  {cat.id}. {cat.name} ({cat.kind})")
+        print(f"  - {cat.name} ({cat.kind})")
 
     try:
-        # Convert text input to int/float and save the transaction
-        category_id = int(input("Category ID: ").strip())
+        # Ask for the name and find the matching Category object
+        chosen_name = input("Category name: ").strip()
+        category = None
+        for cat in categories:
+            if cat.name.lower() == chosen_name.lower():
+                category = cat
+                break
+
+        if category is None:
+            raise CategoryNotFoundError(f"There is no category '{chosen_name}'.")
+
         amount = float(input("Amount (€): ").strip())
         description = input("Description: ").strip()
-        entry = tracker.add_entry(category_id, amount, description)
-        print(f"Saved entry #{entry.id}: €{entry.amount:.2f} ({entry.description})")
+        entry = tracker.add_entry(category.id, amount, description)
+        print(f"Saved entry: €{entry.amount:.2f} ({entry.description})")
     except ValueError as err:
         # Catches non-numeric input or an amount <= 0
         print(f"Invalid input: {err}")
     except CategoryNotFoundError as err:
-        # Catches a category ID that does not exist
+        # Catches a category name that does not exist
         print(err)
-
 
 def _show_overview(tracker):
     """Print the total income, expenses, balance, and totals per category."""
